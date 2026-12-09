@@ -180,6 +180,6 @@ def play(shapes, hits, misses, fast):
     # Just to print tuples without spaces
     hit_str = ", ".join(f"({hit[0]},{hit[1]})" for hit in state.hits)
     miss_str = ", ".join(f"({miss[0]},{miss[1]})" for miss in state.misses)
-    print(f"To save for future use:\n  Hits:   [{hit_str}]\n" +\
-          f"  Misses: [{miss_str}]\nIt's over! Hooray!")
+    print(f"To save for future use:\nhits    = [{hit_str}]\n" +\
+          f"misses  = [{miss_str}]\nIt's over! Hooray!")
     return state
