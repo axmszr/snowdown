@@ -78,6 +78,7 @@ class Boards:
     def __init__(self, shapes, hits, misses, fixed):
         self.fixed_board = [0] * ROWS
         self.fixes = []
+        self.hits = hits
         for i in range(len(shapes)):
             if not fixed[i]:
                 continue
@@ -85,14 +86,13 @@ class Boards:
             self.insert(shapes[i][1][f], row, col)
             if not self.fixed_board:
                 raise ValueError("Overlapping fixed shapes.")
-    
+
+        self.misses = misses
+        self.fixed = fixed
         self.shapes = [shapes[i] for i in range(len(shapes))
                        if not fixed[i]]
         self.boards = generate_boards(self.fixed_board, self.shapes,
                                       hits, misses)
-        self.hits = hits
-        self.misses = misses
-        self.fixed = fixed
 
     def insert(self, form, row, col):
         new_board = insert(self.fixed_board, form, row, col)
