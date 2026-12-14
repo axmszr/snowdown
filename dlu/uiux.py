@@ -1,18 +1,22 @@
 from dlu.snowdown import *
 import time
 
-BORDER = "  " + '=' * (COLS * 2 - 1)
 NEW_MOVE_PARA = "\nPlease input your new move in the form:" +\
                 "\n    'X Y Z'\nwhere" +\
                 "\n  X is the row from the top (0-indexing)" +\
                 "\n  Y is the column from the left (0-indexing)" +\
                 "\n  Z is 0 for a miss, 1 for a hit" +\
                 ", or 2 for a completed shape" +\
-                "\nOr, if using the suggested move, simply provide Z."
-OVERLAP_PARA = "If this was a mistake with the latest input" +\
+                "\nOr, if using the suggested move, simply provide Z" +\
+                " (no confirmation)."
+OVERLAP_PARA = "\nIf this was a mistake with the latest input" +\
                " (as expected from the buffoon you are)" +\
                ", you may try again." +\
                " Otherwise, you may have to restart lol l00ser."
+INTERACTION_PARA = "\nPress CTRL+C anytime to end the session" +\
+                   " and print the latest hits & misses." +\
+                   "\nUser may opt to skip Z = 2 flags (see later)" +\
+                   " as Z = 1 is sufficient.\n"
 
 ########
 
@@ -46,52 +50,97 @@ def next_move(state, fast):
         print(f"  delta = {delta}")
     else:
         print(f"  count = {best_count}")
+    state.print_hitmissfix(move + (-1,))
     print(f"Best move: {move}")
     
     return move
 
 
 def ask_move(state, suggested):
-    x, y = suggested
-    z = 3
-    print_hitmiss(state.hits, state.misses, x, y, z)
     print(NEW_MOVE_PARA)
 
     while True:
         abc = input("\nNew move:\n")
         while not check_move(abc):
-            abc = input("\nTry again bodoh:\n")
+            abc = input("Try again bodoh:\n")
 
         if len(abc) == 1:
-            x, y = suggested # to avoid x, y replacement in other case
-            z = int(abc)
-        else:
-            x, y, z = [int(a) for a in abc.split(' ')]
-            if state.already_hitmiss((x, y)):
-                print(f"\n{(x, y)} has already been checked:")
-                print_hitmiss(state.hits, state.misses)
-                print(OVERLAP_PARA)
-                continue
-        
-        print(f"\n--> {'HIT' if z else 'MISS'} at {(x, y)}")
-        print_hitmiss(state.hits, state.misses, x, y, z)
+            return (suggested, int(abc))
+
+        xyz = [int(a) for a in abc.split(' ')]
+        tile = xyz[:2]
+        hit = xyz[2]
+        if state.already_hitmiss(tile):
+            print(f"\n{tile} has already been checked:")
+            state.print_hitmissfix()
+            print(OVERLAP_PARA)
+            continue
+
+        print(f"\n--> {'HIT' if hit else 'MISS'} at {tile}")
+        state.print_hitmissfix(xyz)
         correct = input("Is this correct? 1 for YES, 0 for NO.\n")
-        while not check_check(correct):
+        while not check_index(correct, 2):
             correct = input("Come, practice your literacy again:\n")
+        if int(correct):
+            return (tile, hit)
+        print("\nStupiak lah you.")
+
+    raise RuntimeError("How did we get here?")
+
+
+def do_move(state, tile, hit):
+    print("\nUpdating possible boards...")
+    if hit:
+        state.add_hit(tile)
+    else:
+        state.add_miss(tile)
+    state.print_state(False)
+
+
+def ask_shape(state):
+    n = len(state.shapes)
+    while True:
+        print("\nWhich shape was completed?")
+        for i in range(n):
+            print(f"  {i+1}. {state.shapes[i][0]}")
+        shape_i = input("Please input the corresponding number:\n")
+        while not check_index(shape_i, n+1):
+            shape_i = input("Hello, can count or not? Try again:\n")
+        shape_i = int(shape_i) - 1
+
+        shape = state.shapes[shape_i]
+        if len(shape[1]) == 1:
+            form_i = 0
+            print("\nThe orientation is:")
+            print(stringify_form(shape[1][0]))
+        else:
+            print_all_forms(shape)
+            form_i = input("\nWhich orientation is it in?\n")
+            while not check_index(form_i, len(shape[1])+1):
+                form_i = input("Illiteracy is a pandemic. Try again:\n")
+            form_i = int(form_i) - 1
+
+        print("\nThe origin of the shape is the location of the 'O'/'@'.")
+        origin = input("In the form 'X Y', where is the origin?\n")
+        while not check_move(origin + ' 1'):
+            origin = input("I know it's hard but at least try thx:\n")
+        x_o, y_o = [int(c) for c in origin.split(' ')]
+
+        xyzs = []
+        for x, y in shape[1][form_i]:
+            x += x_o
+            y += y_o
+            xyzs.append((x, y, 3))
+        print()
+        state.print_hitmissfix(*xyzs)
+        correct = input("Is this correct? 1 for YES, 0 for NO.\n")
+        while not check_index(correct, 2):
+            correct = input("There are literally only two options:\n")
 
         if int(correct):
-            return (x, y, z)
-        else:
-            print("\nStupiak lah you.")
-
-    raise Exception("How did we get here?")
-
-
-def do_move(state, move):
-    x, y, z = move
-    print("\nUpdating possible boards...")
-    (state.add_miss, state.add_hit, state.add_hit)[z]((x, y))
-    print_state(state, False)
+            return (shape_i, form_i, x_o, y_o)
+        print("\n... we go again I guess.")
+    raise RuntimeError("How did we get here?")
 
 ########
 
@@ -125,14 +174,14 @@ def check_move(abc):
     return True
 
 
-def check_check(a):
+def check_index(i, n):
     try:
-        x = int(a)
+        x = int(i)
     except ValueError:
         print("That's literally not a number wth.")
         return False
 
-    if x not in (0, 1):
+    if x < 0 or x >= n:
         print("Follow instructions can or not.")
         return False
 
@@ -148,58 +197,45 @@ def print_board(board):
         print("  " + ' '.join(row_str))
     print(BORDER)
 
-
-def print_hitmiss(hits, misses, *highlight):
-    states = [["." for col in range(COLS)]
-             for row in range(ROWS)]
-    for hit in hits:
-        states[hit[0]][hit[1]] = '1'
-    for miss in misses:
-        states[miss[0]][miss[1]] = '0'
-    if highlight:
-        x, y, z = highlight
-        states[x][y] = 'oi!?'[z]
-
-    print(BORDER)
-    for state in states:
-        print("  " + ' '.join(state))
-    print(BORDER)
-
-
-def print_state(state, with_board):
-    num_boards = len(state.boards)
-    if with_board:
-        print_hitmiss(state.hits, state.misses)
-    print(f"  Possible boards: {num_boards}")
-    print(f"  ~{round(math.log(num_boards, 2))} more steps for full info.\n")
-
 ########
 
-def play(shapes, hits, misses, fast):
+def play(shapes, hits, misses, fixed, fast):
+    if not fixed:
+        fixed = [None] * len(shapes)
+    
     if fast:
         print("In FAST mode - halving pool with each move.\n")
     else:
         print("In SLOW mode - greeding for hits.\n")
-    print(f"{sum(len(shape) for shape in shapes)} forms" +\
-          f" over {len(shapes)} shapes. Generating boards...")
+
+    shapes_fixed = sum(bool(fix) for fix in fixed)
+    shapes_left = [shapes[i] for i in range(len(shapes)) if not fixed[i]]
+    print(f"{shapes_fixed} shapes fixed. Considering" +\
+          f" {sum(len(shape) for shape in shapes_left)} forms" +\
+          f" over {len(shapes_left)} shapes.\nGenerating boards...")
     start = time.time()
-    state = Boards(shapes, hits, misses)
+    state = Boards(shapes, hits, misses, fixed)
     dur = round(time.time() - start, 3)
     print(f"Took {dur}s.")
-    print_state(state, True)
-
+    state.print_state(True)
+    print(INTERACTION_PARA)
+    
     try:
-        print("Press CTRL+C anytime to end the session" +\
-              " and print the latest hits & misses.\n")
         while suggested := next_move(state, fast):
-            move = ask_move(state, suggested)
-            do_move(state, move)
+            tile, hit = ask_move(state, suggested)
+            do_move(state, tile, hit)
+            if hit == 2:
+                shape_info = ask_shape(state)
+                if not state.fix_shape(*shape_info):
+                    print("\nSo that didn't work." +\
+                          " We move on as though it's a normal hit.")
+        print("\nIt's over! Hooray!")   
     except KeyboardInterrupt:
+        # To print tuples without spaces
+        hit_str = ", ".join(f"({hit[0]},{hit[1]})" for hit in state.hits)
+        miss_str = ", ".join(f"({miss[0]},{miss[1]})" for miss in state.misses)
         print("\nUser requested to end session.")
+        print(f"To save for future use:\n\nhits    = [{hit_str}]")
+        print(f"misses  = [{miss_str}]\nfixed   = {state.fixed}\n")
 
-    # Just to print tuples without spaces
-    hit_str = ", ".join(f"({hit[0]},{hit[1]})" for hit in state.hits)
-    miss_str = ", ".join(f"({miss[0]},{miss[1]})" for miss in state.misses)
-    print(f"To save for future use:\nhits    = [{hit_str}]\n" +\
-          f"misses  = [{miss_str}]\nIt's over! Hooray!")
     return state

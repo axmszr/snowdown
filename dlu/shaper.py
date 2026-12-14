@@ -25,25 +25,30 @@ def make_shape(name, refl, rot, *tiles):
             refls.append(tuple((-tile[0], tile[1]) for tile in shape))
 
     #return (tuple(rots + refls), 4 // rot)
-    return [name, tuple(rots + refls)]
+    return (name, rots + refls)
 
 
-# prints '@' if the origin is occupied, or 'O' if not
-def print_form(form):
+# uses '@' if the origin is occupied, or 'O' if not
+def stringify_form(form):
     x_offset = -min(tile[0] for tile in form)
     cols = max(tile[0] for tile in form) + x_offset + 1
     y_offset = -min(tile[1] for tile in form)
     rows = max(tile[1] for tile in form) + y_offset + 1
-    grid_flipped = [[' '] * cols for _ in range(rows)]
+    grid = [[' '] * cols for _ in range(rows)]
     for x, y in form:
-        grid_flipped[y + y_offset][x + x_offset] = '#'
-    if grid_flipped[y_offset][x_offset] == '#':
-        grid_flipped[y_offset][x_offset] = '@'
-    else:
-        grid_flipped[y_offset][x_offset] = 'O'
-    for row in grid_flipped[::-1]:
-        print(''.join(row))
+        grid[y + y_offset][x + x_offset] = '#'
+    grid[y_offset][x_offset] = '@O'[grid[y_offset][x_offset] == ' ']
 
+    grid = ["    " + ''.join(row) for row in grid]
+    return '\n'.join(grid)
+
+
+def print_all_forms(shape):
+    lines = [f"  {i+1}.\n{stringify_form(shape[1][i])}"
+             for i in range(len(shape[1]))]
+    print('\n\n'.join(lines))
+
+# Note there is some vertical mirroring in the sketches below for convenience
 ########
 #NAME   = make_shape(full name,
 #                    chirality, num of rotated forms,

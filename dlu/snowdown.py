@@ -14,6 +14,7 @@ CHECKPOINTS = ("    100,000",                "    500,000",
                "  1,000,000", "  2,000,000", "  5,000,000",
                " 10,000,000", " 20,000,000", " 50,000,000",
                "100,000,000")
+BORDER = "  " + '=' * (COLS * 2 - 1)
 
 ########
 
@@ -55,7 +56,7 @@ def generate_boards(board, shapes, hits, misses):
             return [board]
 
         boards = []
-        forms = shapes[0]
+        forms = shapes[0][1]
         remain = shapes[1:]
         for form in forms:
             for row in range(ROWS):
@@ -74,12 +75,34 @@ def generate_boards(board, shapes, hits, misses):
 ########
 
 class Boards:
-    def __init__(self, shapes, hits, misses):
-        self.fixed = [0] * ROWS
-        self.boards = generate_boards(self.fixed, shapes, hits, misses)
-        self.shapes = shapes
+    def __init__(self, shapes, hits, misses, fixed):
+        self.fixed_board = [0] * ROWS
+        self.fixes = []
+        for i in range(len(shapes)):
+            if not fixed[i]:
+                continue
+            f, row, col = fixed[i]
+            self.insert(shapes[i][1][f], row, col)
+            if not self.fixed_board:
+                raise ValueError("Overlapping fixed shapes.")
+    
+        self.shapes = [shapes[i] for i in range(len(shapes))
+                       if not fixed[i]]
+        self.boards = generate_boards(self.fixed_board, self.shapes,
+                                      hits, misses)
         self.hits = hits
         self.misses = misses
+        self.fixed = fixed
+
+    def insert(self, form, row, col):
+        new_board = insert(self.fixed_board, form, row, col)
+        if not new_board:
+            return False
+        self.fixed_board = new_board
+        for tile in form:
+            self.fixes.append((row + tile[0], col + tile[1]))
+            self.hits.append((row + tile[0], col + tile[1])) # in case
+        return True
 
     # due to symmetry, we can quarter the time taken
     def get_first_counts(self):
@@ -165,20 +188,43 @@ class Boards:
         self.boards = list(filter(lambda b: not (b[tile[0]] & MASKS[tile[1]]),
                                   self.boards))
         return True
-
-    #TODO
-    def fix_shape(self, shape, form, origin):
-        if shape not in shapes:
+        
+    def fix_shape(self, shape_i, form_i, row, col):
+        if shape_i < 0 or shape_i >= len(self.shapes):
             return False
-        if not 0 <= form < len(shape):
+        shape = self.shapes[shape_i]
+        if form_i < 0 or form_i > len(shape[1]):
             return False
-        new_board = insert(self.fixed, shape[form], *origin)
+        
+        new_board = self.insert(shape[1][form_i], row, col)
         if not new_board:
             return False
-        self.fixed = new_board
-        self.shapes.remove(shape)
-        self.boards = generate_boards(self.fixed, self.shapes,
+        self.shapes.pop(shape_i)
+        self.fixed[shape_i] = (form_i, row, col)
+        self.boards = generate_boards(self.fixed_board, self.shapes,
                                       self.hits, self.misses)
         return True
-    
-        
+
+    def print_hitmissfix(self, *highlights):
+        states = [["." for col in range(COLS)]
+                 for row in range(ROWS)]
+        for hit in self.hits:
+            states[hit[0]][hit[1]] = '1'
+        for miss in self.misses:
+            states[miss[0]][miss[1]] = '0'
+        for fix in self.fixes:
+            states[fix[0]][fix[1]] = '2'
+        for x, y, z in highlights:
+            states[x][y] = 'oi!#?'[z]
+
+        print(BORDER)
+        for state in states:
+            print("  " + ' '.join(state))
+        print(BORDER)
+
+    def print_state(self, with_board):
+        num_boards = len(self.boards)
+        if with_board:
+            self.print_hitmissfix()
+        print(f"  Possible boards: {num_boards}")
+        print(f"  ~{round(math.log(num_boards, 2))} more steps for full info.")
