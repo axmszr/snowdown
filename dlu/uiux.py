@@ -6,7 +6,7 @@ NEW_MOVE_PARA = "\nPlease input your new move in the form:" +\
                 "\n  X is the row from the top (0-indexing)" +\
                 "\n  Y is the column from the left (0-indexing)" +\
                 "\n  Z is 0 for a miss, 1 for a hit" +\
-                ", or 2 for a completed shape" +\
+                ", or 2 for a hit + to fix a shape" +\
                 "\nOr, if using the suggested move, simply provide Z" +\
                 " (no confirmation)."
 OVERLAP_PARA = "\nIf this was a mistake with the latest input" +\
