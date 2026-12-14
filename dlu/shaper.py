@@ -13,7 +13,7 @@
 # --> no skins
 # MH reflects the non-reflexive shapes
 
-def make_shape(refl, rot, *tiles):
+def make_shape(name, refl, rot, *tiles):
     rots = [tiles]
     for i in range(1, rot):
         tiles = tuple((-tile[1], tile[0]) for tile in tiles)
@@ -25,57 +25,82 @@ def make_shape(refl, rot, *tiles):
             refls.append(tuple((-tile[0], tile[1]) for tile in shape))
 
     #return (tuple(rots + refls), 4 // rot)
-    return tuple(rots + refls)
+    return [name, tuple(rots + refls)]
 
+
+# prints '@' if the origin is occupied, or 'O' if not
 def print_form(form):
-    pass
-    #TODO
+    x_offset = -min(tile[0] for tile in form)
+    cols = max(tile[0] for tile in form) + x_offset + 1
+    y_offset = -min(tile[1] for tile in form)
+    rows = max(tile[1] for tile in form) + y_offset + 1
+    grid_flipped = [[' '] * cols for _ in range(rows)]
+    for x, y in form:
+        grid_flipped[y + y_offset][x + x_offset] = '#'
+    if grid_flipped[y_offset][x_offset] == '#':
+        grid_flipped[y_offset][x_offset] = '@'
+    else:
+        grid_flipped[y_offset][x_offset] = 'O'
+    for row in grid_flipped[::-1]:
+        print(''.join(row))
 
 ########
-#NAME   = make_shape(chirality, num of rotated forms,
+#NAME   = make_shape(full name,
+#                    chirality, num of rotated forms,
 #                    *extremes,
 #                    *rest)                             #sketch from (0,0)
 
-CANE    = make_shape(True, 4,
+CANE    = make_shape("Candy Cane",
+                     True, 4,
                      (0,1), (3,0),                      ####
                      (1,1), (2,1), (3,1), (2,0))          ##
 
-CANDLE  = make_shape(False, 4,                           #
+CANDLE  = make_shape("Chamberstick Candle",
+                     False, 4,                           #
                      (0,0), (1,2), (2,0),                #
                      (1,0), (1,1))                      ###
 
-COOKIE  = make_shape(False, 4,                          ##
+COOKIE  = make_shape("Crescent Cookie",
+                     False, 4,                          ##
                      (0,0), (1,2),                      #
                      (1,0), (0,1), (0,2))               ##
 
-GIFT4   = make_shape(False, 1,
+GIFT4   = make_shape("Small Gift",
+                     False, 1,
                      (0,0), (1,1),                      ##
                      (0,1), (1,0))                      ##
 
-GIFT6   = make_shape(False, 2,                          ##
+GIFT6   = make_shape("Large Gift",
+                     False, 2,                          ##
                      (0,0), (1,2),                      ##
                      (0,2), (1,0), (0,1), (1,1))        ##
 
-HAT     = make_shape(False, 4,                           ##
+HAT     = make_shape("Magical Hat",
+                     False, 4,                           ##
                      (0,0), (2,2), (3,0),                ##
                      (1,2), (2,0), (1,0), (1,1), (2,1)) ####
 
-LOG     = make_shape(False, 2,
+LOG     = make_shape("Yule Log",
+                     False, 2,
                      (0,0), (4,0),
                      (1,0), (2,0), (3,0))               #####
 
-SCARF   = make_shape(True, 2,
+SCARF   = make_shape("Cozy Scarf",
+                     True, 2,
                      (0,0), (2,1),                       ##
                      (1,0), (1,1))                      ##
 
-STAR    = make_shape(False, 1,                           #
+STAR    = make_shape("Winter Star",
+                     False, 1,                           #
                      (0,1), (2,1),                      ###
                      (1,2), (1,0), (1,1))                #
 
-TREE    = make_shape(False, 4,                           #
+TREE    = make_shape("Holiday Tree",
+                     False, 4,                           #
                      (0,0), (1,2), (2,0),               ###
                      (0,1), (2,1), (1,0), (1,1))        ###
 
-WREATH  = make_shape(False, 1,                          ###
+WREATH  = make_shape("Festive Wreath",
+                     False, 1,                          ###
                      (0,0), (2,2), (0,2), (2,0),        # #
                      (0,1), (1,2), (2,1), (1,0))        ###
