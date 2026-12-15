@@ -16,12 +16,12 @@ OVERLAP_PARA = "\nIf this was a mistake with the latest input" +\
 INTERACTION_PARA = "\nPress CTRL+C anytime to end the session" +\
                    " and print the latest hits & misses." +\
                    "\nUser may opt to skip Z = 2 flags (see later)" +\
-                   " as Z = 1 is sufficient.\n"
+                   " as Z = 1 is sufficient."
 
 ########
 
 def next_move(state, fast):
-    print("Getting counts...")
+    print("\nGetting counts...")
     start = time.time()
     if state.hits or state.misses:
         counts = state.get_counts()
@@ -35,10 +35,10 @@ def next_move(state, fast):
     dur = round(time.time() - start, 3)
 
     if move == NO_BOARDS:
-        print("You (not I) dun goofed somewhere. There are 0 possible boards.")
+        print("\nYou (not I) dun goofed somewhere. There are 0 possible boards.")
         return ()
     if move == ONE_BOARD:
-        print("Only one possible board:")
+        print("\nOnly one possible board:")
         print_board(state.boards[0])
         return ()
 
@@ -114,6 +114,7 @@ def ask_shape(state):
             print("\nThe orientation is:")
             print(stringify_form(shape[1][0]))
         else:
+            print()
             print_all_forms(shape)
             form_i = input("\nWhich orientation is it in?\n")
             while not check_index(form_i, len(shape[1])+1):
