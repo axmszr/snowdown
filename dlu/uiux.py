@@ -228,7 +228,7 @@ def play(shapes, hits, misses, fixed, fast):
                 shape_info = ask_shape(state)
                 if not state.fix_shape(*shape_info):
                     print("\nSo that didn't work." +\
-                          " We move on as though it's a normal hit.")
+                          " We move on as though it's a normal hit.\n")
         print("\nIt's over! Hooray!")   
     except KeyboardInterrupt:
         # To print tuples without spaces
