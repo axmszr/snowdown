@@ -21,6 +21,7 @@ BORDER = "  " + '=' * (COLS * 2 - 1)
 def insert(board, form, row, col):
     new_board = board.copy()
     for tile in form:
+        # aware that it's not the same as the example sketch
         t_row = row + tile[0]
         t_col = col + tile[1]
         if not (0 <= t_row < ROWS and 0 <= t_col < COLS):
@@ -95,13 +96,16 @@ class Boards:
                                       hits, misses)
 
     def insert(self, form, row, col):
+        for tile in form:
+            # must be on the board and complete already
+            if not (row+tile[0], col+tile[1]) in self.hits:
+                return False
         new_board = insert(self.fixed_board, form, row, col)
         if not new_board:
             return False
         self.fixed_board = new_board
         for tile in form:
             self.fixes.append((row + tile[0], col + tile[1]))
-            self.hits.append((row + tile[0], col + tile[1])) # in case
         return True
 
     # due to symmetry, we can quarter the time taken
