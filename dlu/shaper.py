@@ -30,14 +30,15 @@ def make_shape(name, refl, rot, *tiles):
 
 # uses '@' if the origin is occupied, or 'O' if not
 def stringify_form(form):
+    # aware that we are reflecting along x=y here
     x_offset = -min(tile[0] for tile in form)
-    cols = max(tile[0] for tile in form) + x_offset + 1
+    rows = max(tile[0] for tile in form) + x_offset + 1
     y_offset = -min(tile[1] for tile in form)
-    rows = max(tile[1] for tile in form) + y_offset + 1
+    cols = max(tile[1] for tile in form) + y_offset + 1
     grid = [[' '] * cols for _ in range(rows)]
     for x, y in form:
-        grid[y + y_offset][x + x_offset] = '#'
-    grid[y_offset][x_offset] = '@O'[grid[y_offset][x_offset] == ' ']
+        grid[x + x_offset][y + y_offset] = '#'
+    grid[x_offset][y_offset] = '@O'[grid[x_offset][y_offset] == ' ']
 
     grid = ["    " + ''.join(row) for row in grid]
     return '\n'.join(grid)
