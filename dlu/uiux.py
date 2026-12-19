@@ -98,15 +98,17 @@ def do_move(state, tile, hit):
 
 
 def ask_shape(state):
-    n = len(state.shapes)
+    idcs = tuple(i for i in range(len(state.fixed)) if not state.fixed[i])
+    n = len(idcs)
     while True:
         print("\nWhich shape was completed?")
-        for i in range(n):
-            print(f"  {i+1}. {state.shapes[i][0]}")
-        shape_i = input("Please input the corresponding number:\n")
-        while not check_index(shape_i, n+1):
-            shape_i = input("Hello, can count or not? Try again:\n")
-        shape_i = int(shape_i) - 1
+        for j in range(n):
+            i = idcs[j]
+            print(f"  {j+1}. {state.shapes[i][0]}")
+        shape_j = input("Please input the corresponding number:\n")
+        while not check_index(shape_j, n+1):
+            shape_j = input("Hello, can count or not? Try again:\n")
+        shape_i = idcs[int(shape_j)-1]
 
         shape = state.shapes[shape_i]
         if len(shape[1]) == 1:

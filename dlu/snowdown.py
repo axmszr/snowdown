@@ -90,9 +90,10 @@ class Boards:
 
         self.misses = misses
         self.fixed = fixed
-        self.shapes = [shapes[i] for i in range(len(shapes))
-                       if not fixed[i]]
-        self.boards = generate_boards(self.fixed_board, self.shapes,
+        self.shapes = shapes
+        reduced_shapes = [self.shapes[i] for i in range(len(self.shapes))
+                          if not self.fixed[i]]
+        self.boards = generate_boards(self.fixed_board, reduced_shapes,
                                       hits, misses)
 
     def insert(self, form, row, col):
@@ -203,9 +204,11 @@ class Boards:
         new_board = self.insert(shape[1][form_i], row, col)
         if not new_board:
             return False
-        self.shapes.pop(shape_i)
+        #self.shapes.pop(shape_i)
         self.fixed[shape_i] = (form_i, row, col)
-        self.boards = generate_boards(self.fixed_board, self.shapes,
+        reduced_shapes = [self.shapes[i] for i in range(len(self.shapes))
+                          if not self.fixed[i]]
+        self.boards = generate_boards(self.fixed_board, reduced_shapes,
                                       self.hits, self.misses)
         return True
 
