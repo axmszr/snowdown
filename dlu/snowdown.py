@@ -37,29 +37,29 @@ def make_rows(tiles):
         grid[tile[0]] |= MASKS[tile[1]]
     return [(i, grid[i]) for i in range(ROWS) if grid[i]]
 
-def generate_boards(board, shapes, hits, misses):
+def generate_boards(start_board, shapes, hits, misses):
     hit_rows = make_rows(hits)
     miss_rows = make_rows(misses)
 
     counter = 0
     cp = 0
-    def generate(board, shapes):
-        if not shapes:
+    boards = []
+    def generate(board, i):
+        if i == len(shapes):
             for hit_row in hit_rows:
                 if ~board[hit_row[0]] & hit_row[1]:
-                    return []
+                    return False
 
-            nonlocal counter, cp
+            nonlocal counter, cp, boards
             counter += 1
             if counter == CPS[cp]:
                 print(f" {CHECKPOINTS[cp]} made")
                 cp += 1
-            return [board]
+            boards.append(board)
+            return True
 
         boards = []
-        forms = shapes[0][1]
-        remain = shapes[1:]
-        for form in forms:
+        for form in shapes[i][1]:
             for row in range(ROWS):
                 for col in range(COLS):
                     new_board = insert(board, form, row, col)
@@ -69,9 +69,10 @@ def generate_boards(board, shapes, hits, misses):
                         if new_board[miss_row[0]] & miss_row[1]:
                             break
                     else:
-                        boards.extend(generate(new_board, remain))
-        return boards
-    return generate(board, shapes)
+                        generate(new_board, i+1)
+        return True
+    generate(start_board, 0)
+    return boards
 
 ########
 
